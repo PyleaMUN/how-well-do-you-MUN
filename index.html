@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>How well do you MUN?</title>
+    <style>
+        :root {
+            --ink: #172238;
+            --paper: #f6ead6;
+            --paper-2: #fff8eb;
+            --accent: #9b2d22;
+            --accent-2: #0f4c5c;
+            --gold: #d4a847;
+            --green: #276749;
+            --red: #a13b36;
+            --shadow: 0 28px 65px rgba(23, 34, 56, 0.28);
+            --timer-percent: 100%;
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            color: var(--ink);
+            font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(212, 168, 71, .22), transparent 28%),
+                radial-gradient(circle at 88% 20%, rgba(15, 76, 92, .18), transparent 25%),
+                linear-gradient(135deg, #eee1c7 0%, #f8f1e7 42%, #d9c9aa 100%);
+            overflow-x: hidden;
+            padding: 7px 8px 6px;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .32;
+            background-image:
+                linear-gradient(90deg, rgba(23,34,56,.05) 1px, transparent 1px),
+                linear-gradient(0deg, rgba(23,34,56,.04) 1px, transparent 1px);
+            background-size: 34px 34px;
+            mix-blend-mode: multiply;
+        }
+
+        body::after {
+            content: "MUN • DIPLOMACY • RESOLUTIONS • DEBATE • CAUCUSES • CONSENSUS • UNITED NATIONS";
+            position: fixed;
+            left: -80px;
+            bottom: 68px;
+            font-family: Georgia, serif;
+            font-size: clamp(31.5px, 6vw, 78.75px);
+            font-weight: 900;
+            letter-spacing: .08em;
+            color: rgba(23, 34, 56, .055);
+            transform: rotate(-7deg);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .logo-pin {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 20;
+            width: clamp(54px, 8vw, 82px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            padding: 4px;
+            background: rgba(255,248,235,.88);
+            border: 2px solid rgba(23,34,56,.18);
+            box-shadow: 0 14px 30px rgba(23,34,56,.22);
+            transform: rotate(3deg);
+        }
+
+        .logo-pin img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        .app {
+            width: min(1080px, 100%);
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            flex: 1 0 auto;
+        }
+
+        .masthead {
+            position: relative;
+            padding: 4px 96px 3px 0;
+            margin-bottom: 2px;
+        }
+
+        .kicker {
+            display: inline-block;
+            background: var(--accent);
+            color: #fff7e8;
+            padding: 5px 10px;
+            font-size: .58rem;
+            font-weight: 900;
+            letter-spacing: .11em;
+            transform: rotate(-1.2deg);
+            box-shadow: 7px 7px 0 rgba(15,76,92,.18);
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 5px 0 3px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(1.01rem, 2.55vw, 1.84rem);
+            line-height: .98;
+            letter-spacing: -.05em;
+            color: var(--ink);
+            text-transform: none;
+        }
+
+        .masthead-subtitle {
+            margin: 0;
+            max-width: 760px;
+            color: rgba(23,34,56,.78);
+            font-size: clamp(.78rem, 1.4vw, .98rem);
+            font-weight: 800;
+            letter-spacing: .01em;
+            line-height: 1.34;
+        }
+
+        .game-frame {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 210px;
+            gap: 7px;
+            align-items: stretch;
+        }
+
+        .collage-card, .side-panel {
+            position: relative;
+            background: linear-gradient(160deg, rgba(255,248,235,.97), rgba(246,234,214,.95));
+            border: 2px solid rgba(23,34,56,.18);
+            box-shadow: var(--shadow);
+        }
+
+        .collage-card {
+            min-height: 390px;
+            padding: clamp(10px, 1.7vw, 18px);
+            border-radius: 26px 15px 30px 18px;
+            overflow: hidden;
+        }
+
+        .collage-card::before {
+            content: "";
+            position: absolute;
+            inset: 17px;
+            border: 2px dashed rgba(155,45,34,.35);
+            border-radius: 28px 14px 31px 20px;
+            pointer-events: none;
+        }
+
+        .collage-card::after {
+            content: "";
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            width: 124px;
+            height: 28px;
+            background: rgba(212,168,71,.45);
+            transform: translateX(-50%) rotate(-2deg);
+            box-shadow: 0 1px 0 rgba(23,34,56,.18);
+            opacity: .78;
+        }
+
+        .paper-scrap {
+            position: absolute;
+            inset: auto auto 28px -22px;
+            width: 190px;
+            height: 96px;
+            background: rgba(15,76,92,.13);
+            transform: rotate(8deg);
+            clip-path: polygon(0 12%, 100% 0, 92% 92%, 8% 100%);
+        }
+
+        .start-screen,
+        #game-area,
+        #end-screen {
+            position: relative;
+            z-index: 2;
+        }
+
+        .start-screen {
+            display: grid;
+            min-height: 245px;
+            place-items: center;
+            text-align: center;
+            padding: 8px;
+        }
+
+        .start-box { max-width: 680px; }
+
+        .stamp {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            margin-bottom: 7px;
+            border-radius: 50%;
+            border: 4px double var(--accent);
+            color: var(--accent);
+            font-family: Georgia, serif;
+            font-weight: 900;
+            font-size: .78rem;
+            line-height: 1.1;
+            transform: rotate(-9deg);
+            background: rgba(255,255,255,.42);
+        }
+
+        .start-title {
+            font-family: Georgia, serif;
+            font-size: clamp(.86rem, 2.03vw, 1.54rem);
+            line-height: 1.05;
+            margin: 0 0 10px;
+        }
+
+        .start-copy {
+            margin: 0 auto 10px;
+            max-width: 580px;
+            color: rgba(23,34,56,.76);
+            line-height: 1.34;
+            font-size: .82rem;
+        }
+
+        .top-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 8px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: .62rem;
+            letter-spacing: .04em;
+            color: #fff8eb;
+            background: var(--accent-2);
+            box-shadow: 4px 4px 0 rgba(23,34,56,.13);
+            text-transform: uppercase;
+        }
+
+        .badge.alt { background: var(--accent); }
+
+        .timer {
+            width: 70px;
+            height: 70px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent) var(--timer-percent), rgba(23,34,56,.12) 0);
+            box-shadow: inset 0 0 0 6px rgba(255,248,235,.88), 0 9px 18px rgba(23,34,56,.16);
+            flex: 0 0 auto;
+        }
+
+        .timer-inner {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--paper-2);
+            display: grid;
+            place-items: center;
+            font-size: 1.18rem;
+            font-family: Georgia, serif;
+            font-weight: 900;
+            color: var(--accent);
+        }
+
+        .definition-card {
+            position: relative;
+            margin: 5px 0 7px;
+            padding: clamp(8px, 1.5vw, 14px);
+            background: #fff8eb;
+            border-left: 8px solid var(--gold);
+            box-shadow: 11px 11px 0 rgba(15,76,92,.1);
+            transform: rotate(-.45deg);
+        }
+
+        .definition-card::before {
+            content: "CLUE";
+            position: absolute;
+            right: 14px;
+            top: -10px;
+            padding: 3px 7px;
+            background: var(--ink);
+            color: #fff8eb;
+            font-size: .42rem;
+            font-weight: 900;
+            letter-spacing: .12em;
+            transform: rotate(2deg);
+        }
+
+        .definition {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(.35rem, .73vw, .47rem);
+            line-height: 1.28;
+            font-weight: 700;
+        }
+
+        .hint-display {
+            min-height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 5px 0;
+            font-size: clamp(.6rem, 1.38vw, .87rem);
+            letter-spacing: .1em;
+            font-family: Georgia, serif;
+            font-weight: 900;
+            color: var(--accent-2);
+            word-break: break-word;
+        }
+
+        .answer-zone {
+            display: grid;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 9px 11px;
+            border: 2px solid rgba(23,34,56,.22);
+            border-radius: 12px;
+            background: rgba(255,255,255,.75);
+            color: var(--ink);
+            text-align: center;
+            font-size: clamp(.82rem, 1.7vw, .98rem);
+            font-weight: 900;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            outline: none;
+            box-shadow: inset 0 2px 0 rgba(23,34,56,.06);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-2);
+            box-shadow: 0 0 0 5px rgba(15,76,92,.12);
+        }
+
+        .buttons-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        button {
+            border: 0;
+            padding: 8px 9px;
+            border-radius: 11px;
+            color: #fffaf0;
+            font-weight: 900;
+            font-size: .72rem;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(23,34,56,.18);
+            transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+        }
+
+        button:hover { filter: brightness(1.04); transform: translateY(-1px); }
+        button, input { -webkit-tap-highlight-color: transparent; }
+        button:active { transform: translateY(5px); box-shadow: 0 4px 0 rgba(23,34,56,.2); }
+        button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+        .btn-start,
+        .btn-submit { background: var(--green); }
+        .btn-hint { background: var(--gold); color: var(--ink); }
+        .btn-teacher { background: var(--accent-2); }
+        .btn-pass { background: #6f5b3f; }
+        .btn-save { background: var(--ink); width: 100%; margin-top: 7px; }
+        .btn-reset { background: var(--accent); }
+
+        .feedback {
+            min-height: 20px;
+            margin-top: 4px;
+            font-size: .82rem;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .correct-text { color: var(--green); }
+        .wrong-text { color: var(--red); }
+        .neutral-text { color: var(--accent-2); }
+
+        .side-panel {
+            border-radius: 18px 32px 22px 28px;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        .side-panel::before {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(23,34,56,.13);
+            border-radius: 16px 26px 18px 24px;
+            pointer-events: none;
+        }
+
+        .score-card {
+            position: relative;
+            z-index: 2;
+            background: var(--ink);
+            color: #fff8eb;
+            padding: 12px;
+            border-radius: 14px;
+            transform: rotate(1.5deg);
+            box-shadow: 8px 8px 0 rgba(155,45,34,.18);
+        }
+
+        .score-label {
+            font-size: .56rem;
+            letter-spacing: .15em;
+            font-weight: 900;
+            opacity: .76;
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            font-family: Georgia, serif;
+            font-size: 1.58rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-top: 6px;
+        }
+
+        .score-meta {
+            margin-top: 8px;
+            font-size: .76rem;
+            font-weight: 900;
+            color: rgba(255,248,235,.82);
+            line-height: 1.4;
+        }
+
+        .mini-collage {
+            position: relative;
+            z-index: 2;
+            margin-top: 16px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .clip {
+            display: inline-block;
+            width: fit-content;
+            padding: 5px 8px;
+            background: #fff8eb;
+            border: 1px solid rgba(23,34,56,.12);
+            font-family: Georgia, serif;
+            font-weight: 900;
+            font-size: .75rem;
+            box-shadow: 4px 4px 0 rgba(23,34,56,.08);
+        }
+        .clip:nth-child(1) { transform: rotate(-3deg); color: var(--accent); }
+        .clip:nth-child(2) { transform: rotate(2deg); justify-self: end; color: var(--accent-2); }
+        .clip:nth-child(3) { transform: rotate(-1deg); color: var(--green); }
+        .clip:nth-child(4) { transform: rotate(1.5deg); justify-self: center; color: var(--ink); }
+
+        .hidden { display: none !important; }
+
+        #end-screen {
+            min-height: 245px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+        }
+
+        .end-box { max-width: 620px; }
+        .final-score {
+            font-family: Georgia, serif;
+            font-size: clamp(1.05rem, 2.4vw, 1.76rem);
+            margin: 10px 0 8px;
+            color: var(--green);
+        }
+
+        .final-details {
+            display: grid;
+            gap: 8px;
+            max-width: 360px;
+            margin: 0 auto 10px;
+        }
+
+        .final-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(255,248,235,.74);
+            border: 1px solid rgba(23,34,56,.13);
+            font-size: .76rem;
+            font-weight: 900;
+            box-shadow: 4px 4px 0 rgba(23,34,56,.06);
+        }
+
+        .final-row strong {
+            font-family: Georgia, serif;
+            font-size: .96rem;
+        }
+
+        .app-footer {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            grid-column: 1 / -1;
+            margin: 12px 0 0;
+            display: block;
+            background: rgba(23, 34, 56, .98);
+            color: #fff8eb;
+            text-align: center;
+            padding: 8px 10px;
+            font-size: 11.5px;
+            line-height: 1.2;
+            letter-spacing: .02em;
+            border-radius: 12px;
+            box-shadow: 0 8px 18px rgba(23,34,56,.18);
+            font-weight: 800;
+        }
+
+        @media (min-width: 980px) {
+            body { padding: 10px 12px 8px; font-size: 14px; }
+            .logo-pin { width: clamp(72px, 11vw, 116px); top: 18px; right: 18px; padding: 5px; }
+            .masthead { padding: 8px 130px 6px 0; margin-bottom: 2px; }
+            .kicker { padding: 8px 14px; font-size: .78rem; letter-spacing: .13em; }
+            h1 { margin: 10px 0 5px; font-size: clamp(1.8rem, 4.5vw, 4.35rem); line-height: .9; }
+            .masthead-subtitle { font-size: clamp(.9rem, 1.6vw, 1.1rem); }
+            .game-frame { grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; }
+            .collage-card { min-height: 455px; padding: clamp(14px, 2.4vw, 26px); border-radius: 34px 18px 38px 24px; }
+            .start-screen { min-height: 285px; padding: 10px; }
+            .stamp { width: 82px; height: 82px; margin-bottom: 10px; font-size: .9rem; }
+            .start-title { font-size: clamp(1.25rem, 3vw, 2.4rem); line-height: 1; margin-bottom: 7px; }
+            .start-copy { max-width: 620px; font-size: .92rem; line-height: 1.3; margin-bottom: 10px; }
+            .top-strip { gap: 10px; margin-bottom: 7px; }
+            .badge { padding: 8px 12px; font-size: .82rem; }
+            .timer { width: 96px; height: 96px; box-shadow: inset 0 0 0 8px rgba(255,248,235,.88), 0 12px 24px rgba(23,34,56,.18); }
+            .timer-inner { width: 70px; height: 70px; font-size: 1.35rem; }
+            .definition-card { margin: 6px 0 8px; padding: clamp(11px, 2.2vw, 20px); border-left-width: 10px; }
+            .definition-card::before { right: 18px; top: -10px; padding: 3px 7px; font-size: .45rem; letter-spacing: .12em; }
+            .definition { font-size: clamp(.52rem, 1.26vw, .85rem); line-height: 1.28; }
+            .hint-display { min-height: 30px; gap: 5px; margin: 6px 0; font-size: clamp(.9rem, 2.4vw, 1.47rem); letter-spacing: .11em; }
+            .answer-zone { gap: 10px; margin-top: 7px; }
+            input[type="text"] { padding: 9px 11px; border-radius: 18px; font-size: clamp(1.05rem, 2.6vw, 1.35rem); }
+            .buttons-row { gap: 10px; }
+            button { padding: 10px 12px; border-radius: 16px; font-size: .95rem; box-shadow: 0 9px 0 rgba(23,34,56,.18); }
+            .btn-save { margin-top: 6px; }
+            .feedback { min-height: 26px; margin-top: 6px; font-size: .96rem; }
+            .side-panel { padding: 14px; }
+            .score-card { padding: 24px; border-radius: 18px; }
+            .score-label { font-size: .75rem; letter-spacing: .18em; }
+            .score-value { font-size: 2.55rem; }
+            .score-meta { font-size: .86rem; }
+            .mini-collage { margin-top: 14px; gap: 12px; }
+            .clip { padding: 8px 12px; font-size: .92rem; }
+            .final-score { font-size: clamp(1.45rem, 3.6vw, 2.7rem); margin: 10px 0 16px; }
+            .app-footer { padding: 7px 12px; font-size: 12.5px; margin-bottom: 7px; }
+        }
+
+        @media (max-width: 860px) {
+            body { padding: 7px 7px 6px; }
+            body::after { opacity: .22; bottom: 120px; }
+            .masthead { padding-right: 76px; margin-bottom: 3px; }
+            .game-frame { grid-template-columns: 1fr; gap: 6px; }
+            .side-panel {
+                order: -1;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 8px;
+                align-items: center;
+                padding: 9px;
+                border-radius: 16px;
+                box-shadow: 0 14px 32px rgba(23,34,56,.18);
+            }
+            .score-card {
+                transform: none;
+                display: grid;
+                grid-template-columns: auto 1fr;
+                column-gap: 12px;
+                row-gap: 2px;
+                align-items: baseline;
+                padding: 9px 11px;
+            }
+            .score-label { grid-column: 1 / -1; }
+            .score-value { margin-top: 0; font-size: 1.7rem; }
+            .score-meta { margin-top: 0; font-size: .76rem; }
+            .mini-collage {
+                margin-top: 0;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 7px;
+            }
+            .clip { transform: none !important; justify-self: auto !important; }
+            .buttons-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .logo-pin { width: 68px; }
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 6px 6px 6px;
+                background: linear-gradient(135deg, #eee1c7 0%, #f8f1e7 56%, #d9c9aa 100%);
+            }
+            body::before,
+            body::after { display: none; }
+            .logo-pin {
+                position: absolute;
+                width: 58px;
+                top: 10px;
+                right: 10px;
+                box-shadow: 0 8px 18px rgba(23,34,56,.18);
+            }
+            .masthead { padding-right: 62px; margin-bottom: 1px; }
+            .kicker { font-size: .52rem; padding: 5px 8px; letter-spacing: .08em; }
+            h1 { font-size: clamp(1.35rem, 8vw, 2rem); line-height: 1; letter-spacing: -.035em; }
+            .masthead-subtitle { font-size: .74rem; line-height: 1.25; }
+
+            .app { width: 100%; }
+            .game-frame { gap: 5px; }
+            .badges { max-width: calc(100% - 66px); }
+            .badge { line-height: 1.2; overflow-wrap: anywhere; }
+            .feedback { font-size: .78rem; line-height: 1.3; }
+            .side-panel { grid-template-columns: 1fr; padding: 8px; }
+            .mini-collage { display: none; }
+            .collage-card {
+                min-height: auto;
+                padding: 9px;
+                border-radius: 20px 14px 22px 16px;
+                box-shadow: 0 16px 34px rgba(23,34,56,.2);
+            }
+            .collage-card::before { inset: 10px; border-width: 1px; }
+            .collage-card::after,
+            .paper-scrap { display: none; }
+            .start-screen { min-height: 195px; padding: 4px; }
+            .stamp { width: 48px; height: 48px; margin-bottom: 5px; }
+            .start-title { font-size: clamp(1.1rem, 6vw, 1.55rem); }
+            .start-copy { font-size: .78rem; line-height: 1.32; margin-bottom: 7px; }
+            .top-strip { align-items: flex-start; gap: 5px; margin-bottom: 5px; }
+            .badges { gap: 6px; }
+            .badge { font-size: .56rem; padding: 5px 7px; }
+            .timer { width: 58px; height: 58px; }
+            .timer-inner { width: 42px; height: 42px; font-size: .95rem; }
+            .definition-card {
+                transform: none;
+                margin: 5px 0 6px;
+                padding: 10px 9px 8px;
+                border-left-width: 7px;
+                box-shadow: 6px 6px 0 rgba(15,76,92,.08);
+            }
+            .definition { font-size: .47rem; line-height: 1.3; }
+            .hint-display { font-size: clamp(.58rem, 3.85vw, .77rem); letter-spacing: .06em; min-height: 22px; margin: 4px 0; }
+            input[type="text"] {
+                font-size: 16px;
+                padding: 10px 10px;
+                border-radius: 12px;
+            }
+            .buttons-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+            button { min-height: 40px; padding: 8px 7px; font-size: .76rem; touch-action: manipulation; }
+            .btn-save { margin-top: 6px; }
+            .app-footer {
+                padding: 6px 7px;
+                font-size: 10.5px;
+                border-radius: 9px;
+                margin-top: 6px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .buttons-row { grid-template-columns: 1fr; }
+            .collage-card { padding: 13px; }
+            h1 { font-size: 1.45rem; }
+            .top-strip { flex-direction: column; }
+            .timer { align-self: flex-end; }
+            .score-card { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <a class="logo-pin" aria-label="MUN app logo">
+        <img src="logo.png" alt="MUN app logo">
+    </a>
+
+    <main class="app">
+        <header class="masthead">
+            <span class="kicker">Model United Nations terminology</span>
+            <h1>How well do you MUN?</h1>
+            <p class="masthead-subtitle">A digital challenge devised by Panagiotis Domvros, President of PyleaMUN, for practising MUN procedure, diplomacy, debate, resolution writing, and crisis vocabulary.</p>
+        </header>
+
+        <section class="game-frame" aria-label="MUN terminology game">
+            <article class="collage-card">
+                <div class="paper-scrap" aria-hidden="true"></div>
+
+                <section id="start-screen" class="start-screen">
+                    <div class="start-box">
+                        <div class="stamp">MUN</div>
+                        <h2 class="start-title">Guess the MUN term before time runs out.</h2>
+                        <p class="start-copy">One player at a time. Read the clue, type the correct word or phrase, and use hints carefully because each hint costs 1 point.</p>
+                        <button class="btn-start" onclick="startGame()">▶️ Start game</button>
+                    </div>
+                </section>
+
+                <section id="game-area" class="hidden">
+                    <div class="top-strip">
+                        <div class="badges">
+                            <span class="badge" id="word-pos">Term type</span>
+                            <span class="badge alt" id="word-theme">Theme</span>
+                        </div>
+                        <div class="timer" id="timer-ring" aria-label="Timer">
+                            <div class="timer-inner"><span id="timer-text">30</span></div>
+                        </div>
+                    </div>
+
+                    <div class="definition-card">
+                        <p class="definition" id="word-def">...</p>
+                    </div>
+
+                    <div class="hint-display" id="word-hints" aria-label="Letter hint"></div>
+                    <div class="feedback" id="feedback-msg" aria-live="polite"></div>
+
+                    <div class="answer-zone">
+                        <input type="text" id="user-input" placeholder="Type the MUN word or phrase..." autocomplete="off">
+                        <div class="buttons-row">
+                            <button class="btn-hint" onclick="revealHint()">💡 Hint</button>
+                            <button class="btn-submit" onclick="checkAnswer()">✔️ Answer</button>
+                            <button class="btn-teacher" onclick="showAnswer()">👁️ Show the answer</button>
+                            <button class="btn-pass" onclick="passWord()">⏭️ Pass</button>
+                        </div>
+                    </div>
+
+                    <button class="btn-save" onclick="saveGame()">💾 Save session</button>
+                </section>
+
+                <section id="end-screen" class="hidden">
+                    <div class="end-box">
+                        <div class="stamp">END</div>
+                        <h2 class="start-title">The committee has adjourned.</h2>
+                        <p class="start-copy">You have completed the MUN terminology round. Reset the game to reshuffle the term bank and play again.</p>
+                        <div class="final-score" id="final-score">Final score: 0</div>
+                        <div class="final-details" id="final-details"></div>
+                        <button class="btn-reset" onclick="resetGame()">🔄 Play again</button>
+                    </div>
+                </section>
+            </article>
+
+            <aside class="side-panel" aria-label="Score panel">
+                <div class="score-card">
+                    <div class="score-label">Score</div>
+                    <div class="score-value" id="score-text">0</div>
+                    <div class="score-meta" id="streak-text">Streak: 0</div>
+                </div>
+
+                <div class="mini-collage" aria-hidden="true">
+                    <span class="clip">Motion</span>
+                    <span class="clip">Caucus</span>
+                    <span class="clip">Resolution</span>
+                    <span class="clip">Decorum</span>
+                </div>
+
+                <footer class="app-footer">
+                    Panagiotis Domvros, President of PyleaMUN
+                </footer>
+            </aside>
+        </section>
+    </main>
+
+
+<script>
+    const vocabulary = [
+        {
+                "word": "MODEL UNITED NATIONS",
+                "pos": "MUN term",
+                "theme": "Conference basics",
+                "def": "An educational simulation in which participants represent countries or roles and debate international issues using United Nations-style procedure."
+        },
+        {
+                "word": "DELEGATE",
+                "pos": "Conference role",
+                "theme": "Conference basics",
+                "def": "A participant who represents a country, organisation, or assigned position in a committee."
+        },
+        {
+                "word": "DELEGATION",
+                "pos": "Conference role",
+                "theme": "Conference basics",
+                "def": "The group of students representing the same country or institution across one or more committees."
+        },
+        {
+                "word": "COMMITTEE",
+                "pos": "MUN term",
+                "theme": "Conference structure",
+                "def": "A formal body in which delegates debate a specific agenda and work towards written outcomes."
+        },
+        {
+                "word": "GENERAL ASSEMBLY",
+                "pos": "UN body",
+                "theme": "UN system",
+                "def": "The main deliberative body of the United Nations, where all member states have representation."
+        },
+        {
+                "word": "SECURITY COUNCIL",
+                "pos": "UN body",
+                "theme": "UN system",
+                "def": "The UN body with primary responsibility for international peace and security."
+        },
+        {
+                "word": "ECOSOC",
+                "pos": "UN body",
+                "theme": "UN system",
+                "def": "The Economic and Social Council, which discusses economic, social, developmental, and related international issues."
+        },
+        {
+                "word": "HUMAN RIGHTS COUNCIL",
+                "pos": "UN body",
+                "theme": "UN system",
+                "def": "A UN body that addresses human rights situations and promotes the protection of human rights globally."
+        },
+        {
+                "word": "UNHCR",
+                "pos": "UN agency",
+                "theme": "UN system",
+                "def": "The UN Refugee Agency, responsible for protecting and supporting refugees, asylum seekers, and stateless persons."
+        },
+        {
+                "word": "UNICEF",
+                "pos": "UN agency",
+                "theme": "UN system",
+                "def": "The UN Children's Fund, which works to protect children’s rights and improve children’s welfare."
+        },
+        {
+                "word": "UNESCO",
+                "pos": "UN agency",
+                "theme": "UN system",
+                "def": "A specialised UN agency focused on education, science, culture, communication, and heritage."
+        },
+        {
+                "word": "WHO",
+                "pos": "UN agency",
+                "theme": "UN system",
+                "def": "The World Health Organization, a specialised UN agency dealing with international public health."
+        },
+        {
+                "word": "CHAIR",
+                "pos": "Committee role",
+                "theme": "Conference roles",
+                "def": "The person who manages debate, recognises speakers, rules on procedure, and keeps the committee organised."
+        },
+        {
+                "word": "CO-CHAIR",
+                "pos": "Committee role",
+                "theme": "Conference roles",
+                "def": "A member of the dais who assists the chair in running debate and maintaining procedure."
+        },
+        {
+                "word": "DAIS",
+                "pos": "Committee role",
+                "theme": "Conference roles",
+                "def": "The team at the front of the committee room responsible for managing debate, notes, documents, and rules."
+        },
+        {
+                "word": "RAPPORTEUR",
+                "pos": "Committee role",
+                "theme": "Conference roles",
+                "def": "An officer who helps record proceedings, manage documents, and support the chair during committee work."
+        },
+        {
+                "word": "SECRETARY-GENERAL",
+                "pos": "Conference role",
+                "theme": "Conference leadership",
+                "def": "The chief student or conference officer responsible for the overall academic and organisational direction of the MUN conference."
+        },
+        {
+                "word": "DEPUTY SECRETARY-GENERAL",
+                "pos": "Conference role",
+                "theme": "Conference leadership",
+                "def": "A senior officer who supports the Secretary-General and helps coordinate the conference."
+        },
+        {
+                "word": "UNDER-SECRETARY-GENERAL",
+                "pos": "Conference role",
+                "theme": "Conference leadership",
+                "def": "A senior conference officer usually responsible for a specific department, committee group, or academic area."
+        },
+        {
+                "word": "DIRECTOR",
+                "pos": "Committee role",
+                "theme": "Conference roles",
+                "def": "An academic officer who guides committee substance, research quality, and topic development."
+        },
+        {
+                "word": "CRISIS DIRECTOR",
+                "pos": "Crisis role",
+                "theme": "Crisis committees",
+                "def": "The officer who designs and manages the unfolding storyline, updates, and back-room responses in a crisis committee."
+        },
+        {
+                "word": "DELEGATE HANDBOOK",
+                "pos": "Document",
+                "theme": "Preparation",
+                "def": "A conference guide that explains rules, expectations, schedules, committees, and practical information for delegates."
+        },
+        {
+                "word": "BACKGROUND GUIDE",
+                "pos": "Document",
+                "theme": "Preparation",
+                "def": "A document prepared by the committee staff that introduces the topic, key issues, history, and research starting points."
+        },
+        {
+                "word": "STUDY GUIDE",
+                "pos": "Document",
+                "theme": "Preparation",
+                "def": "A detailed guide that helps delegates understand the committee topic, context, and possible lines of debate."
+        },
+        {
+                "word": "POSITION PAPER",
+                "pos": "Document",
+                "theme": "Preparation",
+                "def": "A short written document explaining a delegation’s policy, interests, and proposed solutions before the conference."
+        },
+        {
+                "word": "COUNTRY POLICY",
+                "pos": "Diplomacy term",
+                "theme": "Preparation",
+                "def": "The official or likely stance of a country on a topic, based on its interests, history, alliances, and public statements."
+        },
+        {
+                "word": "FOREIGN POLICY",
+                "pos": "Diplomacy term",
+                "theme": "Preparation",
+                "def": "A country’s approach to relations with other states and international organisations."
+        },
+        {
+                "word": "RESEARCH BINDER",
+                "pos": "Preparation tool",
+                "theme": "Preparation",
+                "def": "A collection of notes, sources, speeches, clauses, statistics, and country policy material used during committee."
+        },
+        {
+                "word": "OPENING SPEECH",
+                "pos": "Speech",
+                "theme": "Public speaking",
+                "def": "A short speech at the start of debate presenting a delegation’s priorities, concerns, and general position."
+        },
+        {
+                "word": "POLICY STATEMENT",
+                "pos": "Speech",
+                "theme": "Public speaking",
+                "def": "A clear explanation of what a delegation believes, supports, or opposes on the issue under discussion."
+        },
+        {
+                "word": "AGENDA",
+                "pos": "Procedure",
+                "theme": "Rules of procedure",
+                "def": "The ordered list of topics or issues that a committee may discuss."
+        },
+        {
+                "word": "SETTING THE AGENDA",
+                "pos": "Procedure",
+                "theme": "Rules of procedure",
+                "def": "The process by which delegates decide which topic the committee will debate first."
+        },
+        {
+                "word": "TOPIC AREA",
+                "pos": "MUN term",
+                "theme": "Conference structure",
+                "def": "A specific issue assigned to a committee for research, debate, and possible resolution writing."
+        },
+        {
+                "word": "ROLL CALL",
+                "pos": "Procedure",
+                "theme": "Rules of procedure",
+                "def": "The procedure in which the dais checks which delegations are present at the beginning of a session."
+        },
+        {
+                "word": "PRESENT",
+                "pos": "Roll call status",
+                "theme": "Rules of procedure",
+                "def": "A roll-call response showing that a delegation is in the room and may still abstain on substantive votes."
+        },
+        {
+                "word": "PRESENT AND VOTING",
+                "pos": "Roll call status",
+                "theme": "Rules of procedure",
+                "def": "A roll-call response meaning that a delegation is present and gives up the right to abstain on substantive votes."
+        },
+        {
+                "word": "QUORUM",
+                "pos": "Procedure",
+                "theme": "Rules of procedure",
+                "def": "The minimum number of delegations required for committee business or voting to proceed."
+        },
+        {
+                "word": "PLACARD",
+                "pos": "MUN object",
+                "theme": "Committee room",
+                "def": "The sign displaying a delegation’s country or role, raised to request speaking, voting, or procedural recognition."
+        },
+        {
+                "word": "GAVEL",
+                "pos": "MUN object",
+                "theme": "Committee room",
+                "def": "A small ceremonial hammer used by the chair to open, close, or control parts of debate."
+        },
+        {
+                "word": "DECORUM",
+                "pos": "Procedure",
+                "theme": "Committee conduct",
+                "def": "The expected standard of respectful, formal, and orderly behaviour in the committee room."
+        },
+        {
+                "word": "FORMAL DEBATE",
+                "pos": "Debate format",
+                "theme": "Debate",
+                "def": "A structured form of debate usually involving a speakers’ list, set speaking time, and formal recognition by the chair."
+        },
+        {
+                "word": "INFORMAL DEBATE",
+                "pos": "Debate format",
+                "theme": "Debate",
+                "def": "A less rigid form of discussion, often used for negotiation, drafting, or direct exchange between delegates."
+        },
+        {
+                "word": "SPEAKERS' LIST",
+                "pos": "Procedure",
+                "theme": "Debate",
+                "def": "A list of delegations scheduled to make formal speeches before the committee."
+        },
+        {
+                "word": "GENERAL SPEAKERS' LIST",
+                "pos": "Procedure",
+                "theme": "Debate",
+                "def": "The main speakers’ list used for broad debate on the agenda item before more specific formats are introduced."
+        },
+        {
+                "word": "SPEAKING TIME",
+                "pos": "Procedure",
+                "theme": "Debate",
+                "def": "The amount of time each delegate is allowed to speak during a formal speech or moderated caucus."
+        },
+        {
+                "word": "YIELD",
+                "pos": "Procedure",
+                "theme": "Debate",
+                "def": "To give up or direct remaining speech time according to the rules, often to the chair, questions, or another delegate."
+        },
+        {
+                "word": "YIELD TO THE CHAIR",
+                "pos": "Procedure",
+                "theme": "Debate",
+                "def": "To give any remaining speaking time back to the chair after finishing a speech."
+        },
+        {
+                "word": "YIELD TO QUESTIONS",
+                "pos": "Procedure",
+                "theme": "Debate",
+                "def": "To allow other delegates to ask questions during the remaining time after a speech."
+        },
+        {
+                "word": "RIGHT OF REPLY",
+                "pos": "Procedure",
+                "theme": "Debate",
+                "def": "A formal request to respond when a delegate believes their country’s dignity or policy has been directly insulted."
+        },
+        {
+                "word": "POINT OF ORDER",
+                "pos": "Point",
+                "theme": "Rules of procedure",
+                "def": "A point raised when a delegate believes the committee rules are being applied incorrectly."
+        },
+        {
+                "word": "POINT OF INFORMATION",
+                "pos": "Point",
+                "theme": "Rules of procedure",
+                "def": "A question asked by one delegate to another, usually after a speech if the rules allow it."
+        },
+        {
+                "word": "POINT OF PERSONAL PRIVILEGE",
+                "pos": "Point",
+                "theme": "Rules of procedure",
+                "def": "A point raised when a delegate’s ability to participate is affected, for example because they cannot hear the speaker."
+        },
+        {
+                "word": "POINT OF PARLIAMENTARY INQUIRY",
+                "pos": "Point",
+                "theme": "Rules of procedure",
+                "def": "A question to the chair about the rules of procedure or how to carry out a procedural action."
+        },
+        {
+                "word": "MOTION",
+                "pos": "Procedure",
+                "theme": "Rules of procedure",
+                "def": "A formal proposal asking the committee to take a procedural action, such as changing debate format or moving to a vote."
+        },
+        {
+                "word": "MOTION TO SUSPEND DEBATE",
+                "pos": "Motion",
+                "theme": "Rules of procedure",
+                "def": "A proposal to pause the formal meeting temporarily, often for a break or caucus."
+        },
+        {
+                "word": "MOTION TO ADJOURN",
+                "pos": "Motion",
+                "theme": "Rules of procedure",
+                "def": "A proposal to end the committee session or meeting."
+        },
+        {
+                "word": "MOTION TO CLOSE DEBATE",
+                "pos": "Motion",
+                "theme": "Rules of procedure",
+                "def": "A proposal to end debate on the matter being discussed and move towards voting procedure."
+        },
+        {
+                "word": "MOTION TO TABLE DEBATE",
+                "pos": "Motion",
+                "theme": "Rules of procedure",
+                "def": "A proposal to postpone discussion of the current matter and set it aside for later."
+        },
+        {
+                "word": "MODERATED CAUCUS",
+                "pos": "Debate format",
+                "theme": "Debate",
+                "def": "A structured discussion on a specific subtopic, with shorter speeches and direct recognition by the chair."
+        },
+        {
+                "word": "UNMODERATED CAUCUS",
+                "pos": "Debate format",
+                "theme": "Debate",
+                "def": "A temporary suspension of formal debate in which delegates move around, negotiate, form blocs, and draft documents."
+        },
+        {
+                "word": "CAUCUS",
+                "pos": "Debate format",
+                "theme": "Debate",
+                "def": "A period of focused discussion or negotiation, either moderated by the chair or conducted informally by delegates."
+        },
+        {
+                "word": "LOBBYING",
+                "pos": "Diplomacy term",
+                "theme": "Negotiation",
+                "def": "The process of persuading other delegates to support a policy, clause, draft resolution, or voting strategy."
+        },
+        {
+                "word": "NEGOTIATION",
+                "pos": "Diplomacy term",
+                "theme": "Negotiation",
+                "def": "The process of discussing interests, compromises, and wording in order to reach an acceptable agreement."
+        },
+        {
+                "word": "DIPLOMACY",
+                "pos": "Diplomacy term",
+                "theme": "Negotiation",
+                "def": "The practice of representing interests through respectful communication, compromise, strategy, and formal negotiation."
+        },
+        {
+                "word": "BLOC",
+                "pos": "Diplomacy term",
+                "theme": "Negotiation",
+                "def": "A group of delegations with similar interests or policy positions that work together during debate and drafting."
+        },
+        {
+                "word": "ALLIANCE",
+                "pos": "Diplomacy term",
+                "theme": "Negotiation",
+                "def": "A cooperative relationship between delegations that share goals or support each other’s proposals."
+        },
+        {
+                "word": "CONSENSUS",
+                "pos": "Diplomacy term",
+                "theme": "Negotiation",
+                "def": "Broad agreement reached without strong opposition, often preferred when committees want a widely supported outcome."
+        },
+        {
+                "word": "COMPROMISE",
+                "pos": "Diplomacy term",
+                "theme": "Negotiation",
+                "def": "An agreement in which different sides make concessions to reach a workable solution."
+        },
+        {
+                "word": "MERGER",
+                "pos": "Resolution writing",
+                "theme": "Drafting",
+                "def": "The combination of two or more working papers or draft resolutions into one shared document."
+        },
+        {
+                "word": "WORKING PAPER",
+                "pos": "Document",
+                "theme": "Drafting",
+                "def": "An informal document containing ideas, clauses, or proposals before it becomes a formal draft resolution."
+        },
+        {
+                "word": "DRAFT RESOLUTION",
+                "pos": "Document",
+                "theme": "Resolution writing",
+                "def": "A formal proposed resolution that has met the committee’s submission requirements and may be debated or amended."
+        },
+        {
+                "word": "RESOLUTION",
+                "pos": "Document",
+                "theme": "Resolution writing",
+                "def": "The final written decision or recommendation adopted by a committee after debate and voting."
+        },
+        {
+                "word": "PREAMBULATORY CLAUSE",
+                "pos": "Clause type",
+                "theme": "Resolution writing",
+                "def": "A clause that explains the background, principles, concerns, or previous actions relevant to the issue."
+        },
+        {
+                "word": "OPERATIVE CLAUSE",
+                "pos": "Clause type",
+                "theme": "Resolution writing",
+                "def": "A clause that states the actions, recommendations, mechanisms, or solutions proposed by the committee."
+        },
+        {
+                "word": "PREAMBULATORY PHRASE",
+                "pos": "Resolution writing",
+                "theme": "Resolution writing",
+                "def": "A formal introductory phrase used to begin a preambulatory clause, such as “Recalling” or “Deeply concerned”."
+        },
+        {
+                "word": "OPERATIVE PHRASE",
+                "pos": "Resolution writing",
+                "theme": "Resolution writing",
+                "def": "A formal action phrase used to begin an operative clause, such as “Calls upon” or “Encourages”."
+        },
+        {
+                "word": "SUB-CLAUSE",
+                "pos": "Clause structure",
+                "theme": "Resolution writing",
+                "def": "A smaller part of a clause that adds detail, examples, conditions, or steps."
+        },
+        {
+                "word": "AMENDMENT",
+                "pos": "Document change",
+                "theme": "Resolution writing",
+                "def": "A proposed change to a draft resolution, usually adding, deleting, or altering wording."
+        },
+        {
+                "word": "FRIENDLY AMENDMENT",
+                "pos": "Document change",
+                "theme": "Resolution writing",
+                "def": "An amendment accepted by the sponsors of a draft resolution, often added without a contested vote depending on the rules."
+        },
+        {
+                "word": "UNFRIENDLY AMENDMENT",
+                "pos": "Document change",
+                "theme": "Resolution writing",
+                "def": "An amendment not accepted by the sponsors and therefore usually requiring debate or a vote."
+        },
+        {
+                "word": "SPONSOR",
+                "pos": "Resolution role",
+                "theme": "Resolution writing",
+                "def": "A delegation that helped write and actively supports a draft resolution."
+        },
+        {
+                "word": "CO-SPONSOR",
+                "pos": "Resolution role",
+                "theme": "Resolution writing",
+                "def": "A delegation that joins the main sponsors in formally supporting a draft resolution."
+        },
+        {
+                "word": "SIGNATORY",
+                "pos": "Resolution role",
+                "theme": "Resolution writing",
+                "def": "A delegation that signs a draft resolution so it can be submitted, without necessarily supporting every idea in it."
+        },
+        {
+                "word": "SUBMITTER",
+                "pos": "Resolution role",
+                "theme": "Resolution writing",
+                "def": "A delegation or group that formally presents a draft resolution, amendment, or proposal to the dais."
+        },
+        {
+                "word": "CLAUSE-BY-CLAUSE DEBATE",
+                "pos": "Debate format",
+                "theme": "Resolution writing",
+                "def": "A form of debate in which a resolution is discussed one clause at a time."
+        },
+        {
+                "word": "VOTING PROCEDURE",
+                "pos": "Procedure",
+                "theme": "Voting",
+                "def": "The formal stage during which debate ends and the committee votes on amendments, clauses, or draft resolutions."
+        },
+        {
+                "word": "PROCEDURAL VOTE",
+                "pos": "Vote type",
+                "theme": "Voting",
+                "def": "A vote on how the committee will operate, such as motions and debate formats, usually with no abstentions."
+        },
+        {
+                "word": "SUBSTANTIVE VOTE",
+                "pos": "Vote type",
+                "theme": "Voting",
+                "def": "A vote on the content of the committee’s work, such as amendments or draft resolutions."
+        },
+        {
+                "word": "SIMPLE MAJORITY",
+                "pos": "Voting threshold",
+                "theme": "Voting",
+                "def": "More votes in favour than against, or more than half of votes depending on the conference rules."
+        },
+        {
+                "word": "TWO-THIRDS MAJORITY",
+                "pos": "Voting threshold",
+                "theme": "Voting",
+                "def": "A higher voting threshold requiring at least two thirds of eligible votes to pass."
+        },
+        {
+                "word": "ABSTENTION",
+                "pos": "Voting term",
+                "theme": "Voting",
+                "def": "A choice not to vote either in favour or against during a substantive vote, if the rules allow it."
+        },
+        {
+                "word": "IN FAVOUR",
+                "pos": "Voting term",
+                "theme": "Voting",
+                "def": "The voting position that supports a motion, amendment, clause, or draft resolution."
+        },
+        {
+                "word": "AGAINST",
+                "pos": "Voting term",
+                "theme": "Voting",
+                "def": "The voting position that opposes a motion, amendment, clause, or draft resolution."
+        },
+        {
+                "word": "ROLL-CALL VOTE",
+                "pos": "Vote type",
+                "theme": "Voting",
+                "def": "A vote in which each delegation is called individually and states its vote aloud."
+        },
+        {
+                "word": "DIVISION OF THE QUESTION",
+                "pos": "Procedure",
+                "theme": "Voting",
+                "def": "A procedure allowing separate votes on different parts of a draft resolution or amendment."
+        },
+        {
+                "word": "VETO",
+                "pos": "Voting term",
+                "theme": "Security Council",
+                "def": "The power of a permanent member of the Security Council to block a substantive draft resolution."
+        },
+        {
+                "word": "VETO POWER",
+                "pos": "Voting term",
+                "theme": "Security Council",
+                "def": "The special voting authority held by the five permanent members of the Security Council."
+        },
+        {
+                "word": "P5",
+                "pos": "UN term",
+                "theme": "Security Council",
+                "def": "The five permanent members of the UN Security Council: China, France, Russia, the United Kingdom, and the United States."
+        },
+        {
+                "word": "PERMANENT MEMBER",
+                "pos": "UN term",
+                "theme": "Security Council",
+                "def": "A Security Council member with a permanent seat and veto power."
+        },
+        {
+                "word": "NON-PERMANENT MEMBER",
+                "pos": "UN term",
+                "theme": "Security Council",
+                "def": "A Security Council member elected for a limited term and without veto power."
+        },
+        {
+                "word": "MEMBER STATE",
+                "pos": "UN term",
+                "theme": "UN system",
+                "def": "A country that has membership in the United Nations."
+        },
+        {
+                "word": "OBSERVER STATE",
+                "pos": "UN term",
+                "theme": "UN system",
+                "def": "A non-member entity or state allowed to participate in some UN work without full voting rights."
+        },
+        {
+                "word": "SOVEREIGNTY",
+                "pos": "Diplomacy term",
+                "theme": "International relations",
+                "def": "The authority of a state to govern itself and make decisions without external control."
+        },
+        {
+                "word": "INTERVENTION",
+                "pos": "Diplomacy term",
+                "theme": "International relations",
+                "def": "Action by one state or organisation in the affairs of another, often controversial when sovereignty is involved."
+        },
+        {
+                "word": "SANCTIONS",
+                "pos": "Diplomacy term",
+                "theme": "International relations",
+                "def": "Restrictions or penalties used to pressure a state, group, or individual to change behaviour."
+        },
+        {
+                "word": "EMBARGO",
+                "pos": "Diplomacy term",
+                "theme": "International relations",
+                "def": "An official ban or restriction on trade with a country or on specific goods."
+        },
+        {
+                "word": "CEASEFIRE",
+                "pos": "Diplomacy term",
+                "theme": "Peace and security",
+                "def": "An agreement to stop fighting temporarily or permanently between parties in a conflict."
+        },
+        {
+                "word": "PEACEKEEPING",
+                "pos": "UN activity",
+                "theme": "Peace and security",
+                "def": "The use of international personnel to help maintain peace and security after or during conflict."
+        },
+        {
+                "word": "PEACEBUILDING",
+                "pos": "UN activity",
+                "theme": "Peace and security",
+                "def": "Long-term efforts to address the causes of conflict and support stable, peaceful societies."
+        },
+        {
+                "word": "MEDIATION",
+                "pos": "Diplomacy term",
+                "theme": "Peace and security",
+                "def": "A process in which a neutral third party helps opposing sides reach an agreement."
+        },
+        {
+                "word": "ARBITRATION",
+                "pos": "Diplomacy term",
+                "theme": "Peace and security",
+                "def": "A dispute-settlement process in which a third party makes a decision after hearing both sides."
+        },
+        {
+                "word": "TREATY",
+                "pos": "International law",
+                "theme": "International relations",
+                "def": "A formal written agreement between states or international actors under international law."
+        },
+        {
+                "word": "CONVENTION",
+                "pos": "International law",
+                "theme": "International relations",
+                "def": "A formal international agreement, often covering a broad legal or humanitarian issue."
+        },
+        {
+                "word": "RATIFICATION",
+                "pos": "International law",
+                "theme": "International relations",
+                "def": "The formal approval of a treaty or agreement by a state, making it legally binding according to its rules."
+        },
+        {
+                "word": "SIGNATORY STATE",
+                "pos": "International law",
+                "theme": "International relations",
+                "def": "A state that has signed an international agreement, showing intention to support it, though not always full legal commitment."
+        },
+        {
+                "word": "JURISDICTION",
+                "pos": "International law",
+                "theme": "International relations",
+                "def": "The legal authority to apply laws, make decisions, or enforce rules over a person, place, or matter."
+        },
+        {
+                "word": "ACCOUNTABILITY",
+                "pos": "Governance term",
+                "theme": "International relations",
+                "def": "The responsibility of actors to explain their actions and face consequences when they violate rules or commitments."
+        },
+        {
+                "word": "TRANSPARENCY",
+                "pos": "Governance term",
+                "theme": "International relations",
+                "def": "Openness in decision-making, information sharing, and public explanation of actions."
+        },
+        {
+                "word": "CAPACITY BUILDING",
+                "pos": "Development term",
+                "theme": "Development",
+                "def": "Support that helps states, institutions, or communities strengthen skills, systems, and resources."
+        },
+        {
+                "word": "SUSTAINABLE DEVELOPMENT",
+                "pos": "Development term",
+                "theme": "Development",
+                "def": "Development that meets present needs while protecting the ability of future generations to meet theirs."
+        },
+        {
+                "word": "SUSTAINABLE DEVELOPMENT GOALS",
+                "pos": "UN framework",
+                "theme": "Development",
+                "def": "Seventeen global goals adopted by UN member states to address poverty, inequality, climate, peace, and development."
+        },
+        {
+                "word": "SDGS",
+                "pos": "UN framework",
+                "theme": "Development",
+                "def": "The abbreviation for the Sustainable Development Goals."
+        },
+        {
+                "word": "HUMANITARIAN AID",
+                "pos": "UN activity",
+                "theme": "Humanitarian issues",
+                "def": "Emergency assistance such as food, shelter, medical care, or protection for people affected by crisis."
+        },
+        {
+                "word": "REFUGEE",
+                "pos": "International law",
+                "theme": "Humanitarian issues",
+                "def": "A person forced to flee their country because of persecution, conflict, violence, or serious danger."
+        },
+        {
+                "word": "ASYLUM SEEKER",
+                "pos": "International law",
+                "theme": "Humanitarian issues",
+                "def": "A person who has requested international protection and is waiting for a decision on refugee status."
+        },
+        {
+                "word": "INTERNALLY DISPLACED PERSON",
+                "pos": "Humanitarian term",
+                "theme": "Humanitarian issues",
+                "def": "A person forced to flee their home who remains within their own country’s borders."
+        },
+        {
+                "word": "IDP",
+                "pos": "Humanitarian term",
+                "theme": "Humanitarian issues",
+                "def": "The abbreviation for an internally displaced person."
+        },
+        {
+                "word": "NON-GOVERNMENTAL ORGANISATION",
+                "pos": "Organisation type",
+                "theme": "International actors",
+                "def": "An independent organisation outside government that may provide advocacy, aid, research, or services."
+        },
+        {
+                "word": "NGO",
+                "pos": "Organisation type",
+                "theme": "International actors",
+                "def": "The abbreviation for a non-governmental organisation."
+        },
+        {
+                "word": "INTERGOVERNMENTAL ORGANISATION",
+                "pos": "Organisation type",
+                "theme": "International actors",
+                "def": "An organisation created by governments through agreement to cooperate on shared issues."
+        },
+        {
+                "word": "IGO",
+                "pos": "Organisation type",
+                "theme": "International actors",
+                "def": "The abbreviation for an intergovernmental organisation."
+        },
+        {
+                "word": "MANDATE",
+                "pos": "UN term",
+                "theme": "UN system",
+                "def": "The official authority, task, or responsibility given to a body, mission, or office."
+        },
+        {
+                "word": "SECRETARIAT",
+                "pos": "UN body",
+                "theme": "UN system",
+                "def": "The administrative branch of the United Nations, led by the Secretary-General."
+        },
+        {
+                "word": "MISSION",
+                "pos": "UN activity",
+                "theme": "UN system",
+                "def": "An organised UN operation or presence created to carry out a specific task in a country or region."
+        },
+        {
+                "word": "SPECIAL RAPPORTEUR",
+                "pos": "UN role",
+                "theme": "UN system",
+                "def": "An independent expert appointed to report and advise on a specific human rights issue or country situation."
+        },
+        {
+                "word": "RESOLUTION SPONSORSHIP",
+                "pos": "MUN term",
+                "theme": "Resolution writing",
+                "def": "The act of officially supporting and taking responsibility for a draft resolution as one of its writers."
+        },
+        {
+                "word": "NOTE-PASSING",
+                "pos": "Committee practice",
+                "theme": "Committee room",
+                "def": "The exchange of written messages between delegates, usually for diplomacy, questions, or drafting coordination."
+        },
+        {
+                "word": "ADMINISTRATIVE STAFF",
+                "pos": "Conference role",
+                "theme": "Conference roles",
+                "def": "The team that supports logistics, communication, room management, and practical conference needs."
+        },
+        {
+                "word": "PAGES",
+                "pos": "Conference role",
+                "theme": "Conference roles",
+                "def": "Staff members who help carry notes, manage materials, and support committee logistics."
+        },
+        {
+                "word": "CHAIR'S DISCRETION",
+                "pos": "Procedure",
+                "theme": "Rules of procedure",
+                "def": "The chair’s authority to make certain procedural decisions when the rules allow flexibility."
+        },
+        {
+                "word": "DILATORY",
+                "pos": "Procedure term",
+                "theme": "Rules of procedure",
+                "def": "A term used when the chair rules that a motion or action is delaying debate without a proper purpose."
+        },
+        {
+                "word": "OUT OF ORDER",
+                "pos": "Procedure term",
+                "theme": "Rules of procedure",
+                "def": "A ruling that a motion, point, speech, or action is not allowed under the rules at that moment."
+        },
+        {
+                "word": "IN ORDER",
+                "pos": "Procedure term",
+                "theme": "Rules of procedure",
+                "def": "A ruling that a motion, point, or action is allowed under the rules at that moment."
+        },
+        {
+                "word": "SECOND",
+                "pos": "Procedure term",
+                "theme": "Rules of procedure",
+                "def": "A statement showing that another delegate supports discussing or voting on a motion."
+        },
+        {
+                "word": "OBJECTION",
+                "pos": "Procedure term",
+                "theme": "Rules of procedure",
+                "def": "A statement showing opposition to a motion or procedural action."
+        },
+        {
+                "word": "ACCLAMATION",
+                "pos": "Voting term",
+                "theme": "Voting",
+                "def": "Approval without a formal counted vote, usually when there is no objection."
+        },
+        {
+                "word": "DRAFTING",
+                "pos": "MUN skill",
+                "theme": "Resolution writing",
+                "def": "The process of writing clauses, organising ideas, and turning policy proposals into formal MUN documents."
+        },
+        {
+                "word": "DEBATE STRATEGY",
+                "pos": "MUN skill",
+                "theme": "Debate",
+                "def": "A plan for when to speak, what to propose, whom to work with, and how to influence committee outcomes."
+        },
+        {
+                "word": "CROSS-FLOORING",
+                "pos": "MUN practice",
+                "theme": "Negotiation",
+                "def": "Moving between blocs or sides of the room to negotiate with delegates outside one’s usual group."
+        },
+        {
+                "word": "CLOSING SPEECH",
+                "pos": "Speech",
+                "theme": "Public speaking",
+                "def": "A final speech that summarises a delegation’s argument and encourages a particular vote or outcome."
+        },
+        {
+                "word": "CRISIS COMMITTEE",
+                "pos": "Committee type",
+                "theme": "Crisis committees",
+                "def": "A fast-moving committee in which delegates respond to evolving updates and often act as individual characters or offices."
+        },
+        {
+                "word": "CRISIS UPDATE",
+                "pos": "Crisis term",
+                "theme": "Crisis committees",
+                "def": "New information introduced by the crisis staff that changes the situation and requires committee response."
+        },
+        {
+                "word": "DIRECTIVE",
+                "pos": "Crisis document",
+                "theme": "Crisis committees",
+                "def": "A short crisis committee document ordering immediate actions in response to the developing scenario."
+        },
+        {
+                "word": "COMMUNIQUE",
+                "pos": "Crisis document",
+                "theme": "Crisis committees",
+                "def": "A formal message sent from the committee or a delegate to another actor in the crisis world."
+        },
+        {
+                "word": "PRESS RELEASE",
+                "pos": "Crisis document",
+                "theme": "Crisis committees",
+                "def": "A public statement issued by the committee or a delegate to influence public opinion or announce action."
+        },
+        {
+                "word": "PORTFOLIO POWERS",
+                "pos": "Crisis term",
+                "theme": "Crisis committees",
+                "def": "The special abilities and resources connected to a delegate’s assigned role in a crisis committee."
+        },
+        {
+                "word": "BACKROOM",
+                "pos": "Crisis term",
+                "theme": "Crisis committees",
+                "def": "The crisis staff team that processes private actions, writes updates, and manages the hidden side of the simulation."
+        },
+        {
+                "word": "FRONTROOM",
+                "pos": "Crisis term",
+                "theme": "Crisis committees",
+                "def": "The visible committee room where delegates debate, pass directives, and respond to crisis updates."
+        },
+        {
+                "word": "PERSONAL DIRECTIVE",
+                "pos": "Crisis document",
+                "theme": "Crisis committees",
+                "def": "A private crisis action submitted by an individual delegate using their portfolio powers."
+        },
+        {
+                "word": "JOINT DIRECTIVE",
+                "pos": "Crisis document",
+                "theme": "Crisis committees",
+                "def": "A crisis action submitted by several delegates working together."
+        },
+        {
+                "word": "CRISIS ARC",
+                "pos": "Crisis term",
+                "theme": "Crisis committees",
+                "def": "The storyline or sequence of developments that gives a crisis committee its direction and momentum."
+        },
+        {
+                "word": "PORTFOLIO",
+                "pos": "Crisis term",
+                "theme": "Crisis committees",
+                "def": "The responsibilities, resources, relationships, and powers connected to a delegate’s assigned crisis role."
+        },
+        {
+                "word": "CABINET",
+                "pos": "Committee type",
+                "theme": "Crisis committees",
+                "def": "A crisis committee in which delegates represent ministers or senior decision-makers within a government."
+        },
+        {
+                "word": "JOINT CRISIS COMMITTEE",
+                "pos": "Committee type",
+                "theme": "Crisis committees",
+                "def": "Two or more linked crisis committees whose actions affect one another in the same scenario."
+        },
+        {
+                "word": "PRESS CORPS",
+                "pos": "Committee type",
+                "theme": "Conference structure",
+                "def": "A conference body that reports on committees, interviews delegates, and produces news-style content."
+        },
+        {
+                "word": "NEWS UPDATE",
+                "pos": "Crisis term",
+                "theme": "Crisis committees",
+                "def": "A media-style announcement used to reveal new events, consequences, or public reactions in a simulation."
+        },
+        {
+                "word": "DIRECT QUESTION",
+                "pos": "Debate term",
+                "theme": "Public speaking",
+                "def": "A concise question addressed to a speaker, usually permitted only under specific rules."
+        },
+        {
+                "word": "FOLLOW-UP QUESTION",
+                "pos": "Debate term",
+                "theme": "Public speaking",
+                "def": "A second question asked to clarify or challenge an answer, if the chair permits it."
+        },
+        {
+                "word": "REBUTTAL",
+                "pos": "Debate term",
+                "theme": "Public speaking",
+                "def": "A response that directly challenges another delegate’s argument or evidence."
+        },
+        {
+                "word": "CAUTION",
+                "pos": "Procedure term",
+                "theme": "Committee conduct",
+                "def": "A warning from the chair that a delegate’s behaviour or speech is not meeting committee expectations."
+        },
+        {
+                "word": "RECOGNITION",
+                "pos": "Procedure term",
+                "theme": "Rules of procedure",
+                "def": "Permission from the chair for a delegate to speak or take a procedural action."
+        },
+        {
+                "word": "FLOOR",
+                "pos": "Procedure term",
+                "theme": "Rules of procedure",
+                "def": "The right to speak or the attention of the committee, usually controlled by the chair."
+        },
+        {
+                "word": "THE FLOOR IS OPEN",
+                "pos": "Procedure phrase",
+                "theme": "Rules of procedure",
+                "def": "A chairing phrase meaning delegates may raise points or motions."
+        },
+        {
+                "word": "THE FLOOR IS CLOSED",
+                "pos": "Procedure phrase",
+                "theme": "Rules of procedure",
+                "def": "A chairing phrase meaning points or motions are no longer being accepted at that moment."
+        },
+        {
+                "word": "ORDER OF PRECEDENCE",
+                "pos": "Procedure term",
+                "theme": "Rules of procedure",
+                "def": "The ranking that determines which points or motions are considered before others."
+        },
+        {
+                "word": "TIME ELAPSED",
+                "pos": "Procedure phrase",
+                "theme": "Debate",
+                "def": "A phrase indicating that a delegate’s allotted speaking time has run out."
+        },
+        {
+                "word": "DRAFT RESOLUTION CODE",
+                "pos": "Document term",
+                "theme": "Resolution writing",
+                "def": "The identifying label given to a draft resolution so delegates and the dais can refer to it clearly."
+        },
+        {
+                "word": "APPROVAL PANEL",
+                "pos": "Conference process",
+                "theme": "Resolution writing",
+                "def": "The group or procedure that checks draft resolutions for format, rules, and suitability before formal submission."
+        },
+        {
+                "word": "FORMAT CHECK",
+                "pos": "Conference process",
+                "theme": "Resolution writing",
+                "def": "A review to ensure a draft resolution follows the required structure, numbering, punctuation, and language."
+        },
+        {
+                "word": "SCOPE",
+                "pos": "MUN term",
+                "theme": "Mandate and policy",
+                "def": "The range of issues a committee or proposal is allowed to address under its mandate."
+        },
+        {
+                "word": "MANDATE CREEP",
+                "pos": "MUN term",
+                "theme": "Mandate and policy",
+                "def": "A situation in which a proposal goes beyond the powers or responsibilities of the committee."
+        },
+        {
+                "word": "FEASIBILITY",
+                "pos": "Policy term",
+                "theme": "Solutions",
+                "def": "The practical possibility that a proposed solution can actually be carried out with available authority, resources, and time."
+        },
+        {
+                "word": "IMPLEMENTATION",
+                "pos": "Policy term",
+                "theme": "Solutions",
+                "def": "The process of putting a policy, programme, or resolution into practice."
+        },
+        {
+                "word": "FUNDING MECHANISM",
+                "pos": "Policy term",
+                "theme": "Solutions",
+                "def": "The method through which a proposal will obtain the money or resources needed to operate."
+        },
+        {
+                "word": "MONITORING MECHANISM",
+                "pos": "Policy term",
+                "theme": "Solutions",
+                "def": "A system for checking whether a programme, agreement, or policy is being carried out effectively."
+        },
+        {
+                "word": "CAPACITY GAP",
+                "pos": "Policy term",
+                "theme": "Development",
+                "def": "A shortage of skills, resources, institutions, or infrastructure that limits the ability to solve a problem."
+        },
+        {
+                "word": "STAKEHOLDER",
+                "pos": "Policy term",
+                "theme": "Solutions",
+                "def": "A person, group, state, organisation, or institution affected by or involved in an issue."
+        },
+        {
+                "word": "BEST PRACTICE",
+                "pos": "Policy term",
+                "theme": "Solutions",
+                "def": "A method or approach that has worked well and can be used as a model for future action."
+        },
+        {
+                "word": "PILOT PROGRAMME",
+                "pos": "Policy term",
+                "theme": "Solutions",
+                "def": "A small-scale trial used to test whether a proposed solution works before wider implementation."
+        },
+        {
+                "word": "BILATERAL",
+                "pos": "Diplomacy term",
+                "theme": "International relations",
+                "def": "Involving two states or parties."
+        },
+        {
+                "word": "MULTILATERAL",
+                "pos": "Diplomacy term",
+                "theme": "International relations",
+                "def": "Involving several states or parties working together."
+        },
+        {
+                "word": "REGIONAL COOPERATION",
+                "pos": "Diplomacy term",
+                "theme": "International relations",
+                "def": "Collaboration among countries in the same geographical area to address shared challenges."
+        },
+        {
+                "word": "NON-BINDING",
+                "pos": "Legal term",
+                "theme": "International law",
+                "def": "Not legally enforceable, though it may still carry political or moral weight."
+        },
+        {
+                "word": "BINDING",
+                "pos": "Legal term",
+                "theme": "International law",
+                "def": "Legally enforceable or formally obligatory under the relevant rules."
+        },
+        {
+                "word": "CUSTOMARY INTERNATIONAL LAW",
+                "pos": "Legal term",
+                "theme": "International law",
+                "def": "International law formed through widespread state practice accepted as legally required."
+        },
+        {
+                "word": "HUMAN RIGHTS",
+                "pos": "International law",
+                "theme": "Humanitarian issues",
+                "def": "Basic rights and freedoms that belong to all people regardless of nationality, identity, or status."
+        },
+        {
+                "word": "GENEVA CONVENTIONS",
+                "pos": "International law",
+                "theme": "Humanitarian issues",
+                "def": "International treaties establishing rules for humanitarian treatment in armed conflict."
+        },
+        {
+                "word": "RESPONSIBILITY TO PROTECT",
+                "pos": "International norm",
+                "theme": "Peace and security",
+                "def": "The principle that the international community has a role when states fail to protect populations from mass atrocities."
+        },
+        {
+                "word": "R2P",
+                "pos": "International norm",
+                "theme": "Peace and security",
+                "def": "The abbreviation for Responsibility to Protect."
+        }
+];
+
+    const STORAGE_KEY = "munTerminologySinglePlayer2026";
+    const ROUND_SECONDS = 30;
+    const POINTS_CORRECT = 10;
+    const HINT_COST = 1;
+
+    let deck = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let correctAnswers = 0;
+    let passedAnswers = 0;
+    let revealedLetters = 0;
+    let timeLeft = ROUND_SECONDS;
+    let timerId = null;
+    let roundLocked = false;
+    let audioCtx = null;
+
+    const els = {};
+
+    function cacheElements() {
+        els.startScreen = document.getElementById("start-screen");
+        els.gameArea = document.getElementById("game-area");
+        els.endScreen = document.getElementById("end-screen");
+        els.wordPos = document.getElementById("word-pos");
+        els.wordTheme = document.getElementById("word-theme");
+        els.wordDef = document.getElementById("word-def");
+        els.wordHints = document.getElementById("word-hints");
+        els.feedback = document.getElementById("feedback-msg");
+        els.input = document.getElementById("user-input");
+        els.score = document.getElementById("score-text");
+        els.progress = document.getElementById("progress-text");
+        els.streak = document.getElementById("streak-text");
+        els.timerText = document.getElementById("timer-text");
+        els.timerRing = document.getElementById("timer-ring");
+        els.finalScore = document.getElementById("final-score");
+        els.finalDetails = document.getElementById("final-details");
+    }
+
+    function normaliseString(str) {
+        return (str || "")
+            .normalize("NFD")
+            .replace(/[̀-ͯ]/g, "")
+            .replace(/&/g, "AND")
+            .replace(/[^A-Z0-9]/gi, "")
+            .toUpperCase()
+            .trim();
+    }
+
+    function shuffleArray(array) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function ensureAudioContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0, gainValue = 0.78) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const compressor = ctx.createDynamicsCompressor();
+        osc.type = type;
+        osc.frequency.value = freq;
+        compressor.threshold.setValueAtTime(-18, ctx.currentTime);
+        compressor.knee.setValueAtTime(24, ctx.currentTime);
+        compressor.ratio.setValueAtTime(10, ctx.currentTime);
+        compressor.attack.setValueAtTime(0.002, ctx.currentTime);
+        compressor.release.setValueAtTime(0.16, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(compressor);
+        compressor.connect(ctx.destination);
+        const start = ctx.currentTime + delay;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.start(start);
+        osc.stop(start + duration + 0.04);
+    }
+
+    function playSuccessSound() {
+        ensureAudioContext();
+        playTone(523.25, 0.20, "sine", 0, 0.82);
+        playTone(659.25, 0.20, "triangle", 0.10, 0.86);
+        playTone(783.99, 0.30, "triangle", 0.22, 0.88);
+        playTone(1046.50, 0.16, "sine", 0.40, 0.72);
+    }
+
+    function playFailureSound() {
+        ensureAudioContext();
+        playTone(220, 0.34, "sawtooth", 0, 0.86);
+        playTone(164.81, 0.40, "square", 0.18, 0.82);
+        playTone(123.47, 0.48, "sawtooth", 0.36, 0.84);
+    }
+
+    function updateScoreboard() {
+        els.score.innerText = score;
+        if (els.progress) els.progress.innerText = "";
+        els.streak.innerText = "Streak: " + streak;
+    }
+
+    function updateTimerUI() {
+        const safeTime = Math.max(0, timeLeft);
+        els.timerText.innerText = safeTime;
+        const percent = Math.max(0, Math.min(100, (safeTime / ROUND_SECONDS) * 100));
+        document.documentElement.style.setProperty("--timer-percent", percent + "%");
+    }
+
+    function startTimer(reset = true) {
+        clearInterval(timerId);
+        if (reset) timeLeft = ROUND_SECONDS;
+        updateTimerUI();
+        timerId = setInterval(() => {
+            if (roundLocked) return;
+            timeLeft -= 1;
+            updateTimerUI();
+            if (timeLeft <= 0) {
+                clearInterval(timerId);
+                handleTimeUp();
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerId);
+        timerId = null;
+    }
+
+    function setControlsEnabled(enabled) {
+        els.input.disabled = !enabled;
+        document.querySelectorAll("#game-area button").forEach(btn => btn.disabled = !enabled);
+    }
+
+    function startGame() {
+        ensureAudioContext();
+        const savedData = localStorage.getItem(STORAGE_KEY);
+        if (savedData) {
+            try {
+                const parsed = JSON.parse(savedData);
+                if (confirm("A saved MUN session was found. Continue it?")) {
+                    deck = Array.isArray(parsed.deck) && parsed.deck.length ? parsed.deck : shuffleArray(vocabulary);
+                    currentIndex = Number(parsed.currentIndex) || 0;
+                    score = Number(parsed.score) || 0;
+                    streak = Number(parsed.streak) || 0;
+                    correctAnswers = Number(parsed.correctAnswers) || 0;
+                    passedAnswers = Number(parsed.passedAnswers) || 0;
+                    timeLeft = Number(parsed.timeLeft) || ROUND_SECONDS;
+                } else {
+                    localStorage.removeItem(STORAGE_KEY);
+                    startFreshGame();
+                }
+            } catch (e) {
+                localStorage.removeItem(STORAGE_KEY);
+                startFreshGame();
+            }
+        } else {
+            startFreshGame();
+        }
+
+        els.startScreen.classList.add("hidden");
+        els.endScreen.classList.add("hidden");
+        els.gameArea.classList.remove("hidden");
+        updateScoreboard();
+        loadWord({ resetTimer: timeLeft === ROUND_SECONDS });
+    }
+
+    function startFreshGame() {
+        deck = shuffleArray(vocabulary);
+        currentIndex = 0;
+        score = 0;
+        streak = 0;
+        correctAnswers = 0;
+        passedAnswers = 0;
+        timeLeft = ROUND_SECONDS;
+    }
+
+    function loadWord(options = { resetTimer: true }) {
+        if (currentIndex >= deck.length) {
+            showEndScreen();
+            return;
+        }
+
+        const currentItem = deck[currentIndex];
+        roundLocked = false;
+        revealedLetters = 0;
+        setControlsEnabled(true);
+
+        els.wordPos.innerText = currentItem.pos;
+        els.wordTheme.innerText = currentItem.theme;
+        els.wordDef.innerText = currentItem.def;
+        els.input.value = "";
+        els.feedback.innerText = "";
+        els.feedback.className = "feedback";
+        updateScoreboard();
+
+        updateHintDisplay();
+        startTimer(options.resetTimer !== false);
+        setTimeout(() => els.input.focus(), 60);
+    }
+
+    function updateHintDisplay() {
+        if (currentIndex >= deck.length) return;
+        const word = deck[currentIndex].word;
+        let revealedCount = 0;
+        let displayStr = "";
+        for (let i = 0; i < word.length; i++) {
+            const char = word[i];
+            if (/[A-Z0-9]/i.test(char)) {
+                displayStr += revealedCount < revealedLetters ? char + " " : "_ ";
+                revealedCount += 1;
+            } else if (char === " ") {
+                displayStr += "  ";
+            } else {
+                displayStr += char + " ";
+            }
+        }
+        els.wordHints.innerText = displayStr.trim();
+    }
+
+    function revealHint() {
+        if (roundLocked || currentIndex >= deck.length) return;
+        const answerLength = deck[currentIndex].word.replace(/[^A-Z0-9]/gi, "").length;
+        if (revealedLetters < Math.max(1, answerLength - 1)) {
+            revealedLetters += 1;
+            score = Math.max(0, score - HINT_COST);
+            updateScoreboard();
+            updateHintDisplay();
+            els.feedback.innerText = "Hint revealed. -" + HINT_COST + " point.";
+            els.feedback.className = "feedback neutral-text";
+        }
+        els.input.focus();
+    }
+
+    function moveToNextWord(resetTimer) {
+        loadWord({ resetTimer: resetTimer });
+    }
+
+    function resolveCorrect(message) {
+        if (roundLocked || currentIndex >= deck.length) return;
+        roundLocked = true;
+        stopTimer();
+        setControlsEnabled(false);
+        playSuccessSound();
+        score += POINTS_CORRECT;
+        streak += 1;
+        correctAnswers += 1;
+        updateScoreboard();
+        els.feedback.innerText = message;
+        els.feedback.className = "feedback correct-text";
+        currentIndex += 1;
+        setTimeout(() => moveToNextWord(true), 1250);
+    }
+
+    function checkAnswer() {
+        ensureAudioContext();
+        if (roundLocked || currentIndex >= deck.length) return;
+        const userInput = els.input.value;
+        const correctWord = deck[currentIndex].word;
+        if (normaliseString(userInput) === normaliseString(correctWord)) {
+            resolveCorrect("Correct. +" + POINTS_CORRECT + " points.");
+        } else {
+            els.feedback.innerText = "Not yet. Try again, ask for a hint, or pass.";
+            els.feedback.className = "feedback wrong-text";
+            els.input.value = "";
+            els.input.focus();
+        }
+    }
+
+    function showAnswer() {
+        ensureAudioContext();
+        if (roundLocked || currentIndex >= deck.length) return;
+        roundLocked = true;
+        stopTimer();
+        setControlsEnabled(false);
+        const correctWord = deck[currentIndex].word;
+        passedAnswers += 1;
+        streak = 0;
+        els.input.value = correctWord;
+        els.feedback.innerText = "The answer is: " + correctWord;
+        els.feedback.className = "feedback neutral-text";
+        currentIndex += 1;
+        updateScoreboard();
+        setTimeout(() => {
+            roundLocked = false;
+            moveToNextWord(true);
+        }, 1800);
+    }
+
+    function passWord() {
+        ensureAudioContext();
+        if (roundLocked || currentIndex >= deck.length) return;
+        const correctWord = deck[currentIndex].word;
+        passedAnswers += 1;
+        streak = 0;
+        els.feedback.innerText = "Passed. The answer was: " + correctWord;
+        els.feedback.className = "feedback wrong-text";
+        currentIndex += 1;
+        updateScoreboard();
+        setControlsEnabled(false);
+        roundLocked = true;
+        setTimeout(() => {
+            roundLocked = false;
+            moveToNextWord(false);
+        }, 1250);
+    }
+
+    function handleTimeUp() {
+        if (roundLocked || currentIndex >= deck.length) return;
+        roundLocked = true;
+        setControlsEnabled(false);
+        playFailureSound();
+        streak = 0;
+        const correctWord = deck[currentIndex].word;
+        els.input.value = correctWord;
+        els.feedback.innerText = "Time elapsed. The answer was: " + correctWord;
+        els.feedback.className = "feedback wrong-text";
+        currentIndex += 1;
+        updateScoreboard();
+        setTimeout(() => moveToNextWord(true), 2200);
+    }
+
+    function saveGame() {
+        const gameData = {
+            deck: deck,
+            currentIndex: currentIndex,
+            score: score,
+            streak: streak,
+            correctAnswers: correctAnswers,
+            passedAnswers: passedAnswers,
+            timeLeft: timeLeft,
+            savedAt: new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameData));
+        alert("Your MUN session has been saved.");
+    }
+
+    function showEndScreen() {
+        stopTimer();
+        els.gameArea.classList.add("hidden");
+        els.startScreen.classList.add("hidden");
+        els.endScreen.classList.remove("hidden");
+        const completed = deck.length;
+        const accuracy = completed ? Math.round((correctAnswers / completed) * 100) : 0;
+        els.finalScore.innerText = "Final score: " + score;
+        els.finalDetails.innerHTML = `
+            <div class="final-row"><span>Correct answers</span><strong>${correctAnswers}</strong></div>
+            <div class="final-row"><span>Passed terms</span><strong>${passedAnswers}</strong></div>
+            <div class="final-row"><span>Accuracy</span><strong>${accuracy}%</strong></div>
+        `;
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function resetGame() {
+        stopTimer();
+        localStorage.removeItem(STORAGE_KEY);
+        startFreshGame();
+        els.endScreen.classList.add("hidden");
+        els.startScreen.classList.add("hidden");
+        els.gameArea.classList.remove("hidden");
+        updateScoreboard();
+        loadWord({ resetTimer: true });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        cacheElements();
+        updateScoreboard();
+        els.input.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkAnswer();
+            }
+        });
+    });
+</script>
+</body>
+</html>
